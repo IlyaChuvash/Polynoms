@@ -1,0 +1,54 @@
+﻿#include "Polynomial.h"
+#include <sstream>
+#include <cmath>
+
+void Polynomial::addTerm(double coeff, int x, int y, int z) {
+    if (std::abs(coeff) < 1e-10) return;
+
+    MonomialKey key(x, y, z);
+    double currentCoeff = 0.0;
+
+    if (terms.find(key) != terms.end()) {
+        currentCoeff = terms[key];
+    }
+
+    double newCoeff = currentCoeff + coeff;
+
+    // Сравнение с нулем с учетом погрешности double
+    if (std::abs(newCoeff) < 1e-10) {
+        terms.erase(key);
+    } else {
+        terms[key] = newCoeff;
+    }
+}
+
+Polynomial Polynomial::operator+(const Polynomial& other) const {
+    Polynomial result = *this;
+    for (const auto& pair : other.terms) {
+        result.addTerm(pair.second, pair.first.x, pair.first.y, pair.first.z);
+    }
+    return result;
+}
+
+const std::unordered_map<MonomialKey, double, MonomialKeyHash>& Polynomial::getTerms() const {
+    return terms;
+}
+
+std::string Polynomial::toString() const {
+    if (terms.empty()) return "0";
+
+    std::ostringstream oss;
+    bool isFirst = true;
+
+    for (const auto& pair : terms) {
+        if (!isFirst) {
+            oss << " + ";
+        }
+        oss << pair.second << "x^" << pair.first.x 
+            << "y^" << pair.first.y 
+            << "z^" << pair.first.z;
+        isFirst = false;
+    }
+
+    return oss.str();
+}

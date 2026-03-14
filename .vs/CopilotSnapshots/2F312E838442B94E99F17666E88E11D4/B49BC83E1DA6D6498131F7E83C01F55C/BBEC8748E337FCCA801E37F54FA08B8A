@@ -1,0 +1,204 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Polynoms.Core
+{
+    /// <summary>
+    /// Представляет степени монома для переменных x, y, z.
+    /// Каждая степень ограничена диапазоном [0, 1000].
+    /// </summary>
+    public readonly struct MonomialKey : IEquatable<MonomialKey>
+    {
+        public int X { get; }
+        public int Y { get; }
+        public int Z { get; }
+
+        public MonomialKey(int x, int y, int z)
+        {
+            if (x < 0 || x > 1000) throw new ArgumentOutOfRangeException(nameof(x), "Степень x должна быть в диапазоне от 0 до 1000.");
+            if (y < 0 || y > 1000) throw new ArgumentOutOfRangeException(nameof(y), "Степень y должна быть в диапазоне от 0 до 1000.");
+            if (z < 0 || z > 1000) throw new ArgumentOutOfRangeException(nameof(z), "Степень z должна быть в диапазоне от 0 до 1000.");
+
+            X = x;
+            Y = y;
+            Z = z;
+        }
+
+        public bool Equals(MonomialKey other) => X == other.X && Y == other.Y && Z == other.Z;
+
+        public override bool Equals(object? obj) => obj is MonomialKey other && Equals(other);
+
+        public override int GetHashCode() => HashCode.Combine(X, Y, Z);
+
+        public static bool operator ==(MonomialKey left, MonomialKey right) => left.Equals(right);
+        public static bool operator !=(MonomialKey left, MonomialKey right) => !(left == right);
+    }
+
+    /// <summary>
+    /// Класс полинома от трех переменных (x, y, z).
+    /// </summary>
+    public class Polynomial
+    {
+        // Используем словарь для хранения коэффициентов. Разреженный формат эффективен,
+        // так как максимальное количество возможных комбинаций огромно (1000^3).
+        private readonly Dictionary<MonomialKey, double> _terms;
+
+        public IReadOnlyDictionary<MonomialKey, double> Terms => _terms;
+
+        public Polynomial()
+        {
+            _terms = new Dictionary<MonomialKey, double>();
+        }
+
+        /// <summary>
+        /// Доступ к коэффициенту по степеням x, y, z.
+        /// </summary>
+        public double this[int x, int y, int z]
+        {
+            get
+            {
+                var key = new MonomialKey(x, y, z);
+                return _terms.TryGetValue(key, out var coeff) ? coeff : 0.0;
+            }
+            set
+            {
+                var key = new MonomialKey(x, y, z);
+                if (Math.Abs(value) < 1e-10)
+                {
+                    _terms.Remove(key);
+                }
+                else
+                {
+                    _terms[key] = value;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Удаление монома по его степеням
+        /// </summary>
+        public bool RemoveTerm(int x, int y, int z)
+        {
+            var key = new MonomialKey(x, y, z);
+            return _terms.Remove(key);
+        }
+
+        /// <summary>
+        /// Добавляет моном (слагаемое) в полином.
+        /// </summary>
+        public void AddTerm(double coefficient, int x, int y, int z)
+        {
+            if (coefficient == 0) return;
+
+            var key = new MonomialKey(x, y, z);
+            if (_terms.TryGetValue(key, out double currentCoeff))
+            {
+                double newCoeff = currentCoeff + coefficient;
+                if (Math.Abs(newCoeff) < 1e-10) // проверка на ноль с учетом погрешности double
+                {
+                    _terms.Remove(key);
+                }
+                else
+                {
+                    _terms[key] = newCoeff;
+                }
+            }
+            else
+            {
+                _terms[key] = coefficient;
+            }
+        }
+
+        /// <summary>
+        /// Сложение двух полиномов.
+        /// </summary>
+        public static Polynomial operator +(Polynomial p1, Polynomial p2)
+        {
+            var result = new Polynomial();
+            foreach (var term in p1.Terms)
+            {
+                result.AddTerm(term.Value, term.Key.X, term.Key.Y, term.Key.Z);
+            }
+            foreach (var term in p2.Terms)
+            {
+                result.AddTerm(term.Value, term.Key.X, term.Key.Y, term.Key.Z);
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// Вычитание полиномов
+        /// </summary>
+        public static Polynomial operator -(Polynomial p1, Polynomial p2)
+        {
+            var result = new Polynomial();
+            foreach (var term in p1.Terms)
+            {
+                result.AddTerm(term.Value, term.Key.X, term.Key.Y, term.Key.Z);
+            }
+            foreach (var term in p2.Terms)
+            {
+                result.AddTerm(-term.Value, term.Key.X, term.Key.Y, term.Key.Z);
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// Умножение полинома на константу
+        /// </summary>
+        public static Polynomial operator *(Polynomial p, double constant)
+        {
+            var result = new Polynomial();
+            if (Math.Abs(constant) < 1e-10) return result;
+
+            foreach (var term in p.Terms)
+            {
+                result.AddTerm(term.Value * constant, term.Key.X, term.Key.Y, term.Key.Z);
+            }
+            return result;
+        }
+
+        public static Polynomial operator *(double constant, Polynomial p) => p * constant;
+
+        /// <summary>
+        /// Умножение полиномов
+        /// </summary>
+        public static Polynomial operator *(Polynomial p1, Polynomial p2)
+        {
+            var result = new Polynomial();
+            foreach (var term1 in p1.Terms)
+            {
+                foreach (var term2 in p2.Terms)
+                {
+                    int newX = term1.Key.X + term2.Key.X;
+                    int newY = term1.Key.Y + term2.Key.Y;
+                    int newZ = term1.Key.Z + term2.Key.Z;
+                    
+                    if (newX <= 1000 && newY <= 1000 && newZ <= 1000)
+                    {
+                        result.AddTerm(term1.Value * term2.Value, newX, newY, newZ);
+                    }
+                    else
+                    {
+                        throw new InvalidOperationException($"Превышена максимальная степень 1000 при умножении: x^{newX}, y^{newY}, z^{newZ}.");
+                    }
+                }
+            }
+            return result;
+        }
+
+        public override string ToString()
+        {
+            if (_terms.Count == 0) return "0";
+
+            var sortedTerms = _terms
+                .OrderByDescending(t => t.Key.X)
+                .ThenByDescending(t => t.Key.Y)
+                .ThenByDescending(t => t.Key.Z)
+                .Select(t => $"{t.Value}x^{t.Key.X}y^{t.Key.Y}z^{t.Key.Z}");
+                
+            return string.Join(" + ", sortedTerms).Replace("+ -", "- ");
+        }
+    }
+}

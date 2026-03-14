@@ -1,0 +1,42 @@
+﻿#pragma once
+#include <unordered_map>
+#include <stdexcept>
+#include <string>
+#include <cmath>
+
+struct MonomialKey {
+    int x;
+    int y;
+    int z;
+
+    MonomialKey(int x = 0, int y = 0, int z = 0) : x(x), y(y), z(z) {
+        if (x < 0 || x > 1000) throw std::out_of_range("Degree of x must be between 0 and 1000.");
+        if (y < 0 || y > 1000) throw std::out_of_range("Degree of y must be between 0 and 1000.");
+        if (z < 0 || z > 1000) throw std::out_of_range("Degree of z must be between 0 and 1000.");
+    }
+
+    bool operator==(const MonomialKey& other) const {
+        return x == other.x && y == other.y && z == other.z;
+    }
+};
+
+struct MonomialKeyHash {
+    std::size_t operator()(const MonomialKey& k) const {
+        // Простая эффективная комбинация хэшей для трех целых чисел
+        auto h1 = std::hash<int>()(k.x);
+        auto h2 = std::hash<int>()(k.y);
+        auto h3 = std::hash<int>()(k.z);
+        return h1 ^ (h2 << 1) ^ (h3 << 2);
+    }
+};
+
+class Polynomial {
+private:
+    std::unordered_map<MonomialKey, double, MonomialKeyHash> terms;
+
+public:
+    void addTerm(double coeff, int x, int y, int z);
+    Polynomial operator+(const Polynomial& other) const;
+    const std::unordered_map<MonomialKey, double, MonomialKeyHash>& getTerms() const;
+    std::string toString() const;
+};

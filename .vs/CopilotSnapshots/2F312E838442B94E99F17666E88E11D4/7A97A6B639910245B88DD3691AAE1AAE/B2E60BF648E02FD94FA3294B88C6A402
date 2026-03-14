@@ -1,0 +1,42 @@
+﻿using System;
+using Polynoms.Core;
+
+Console.WriteLine("=== Демонстрация работы с полиномами от трех переменных (x, y, z) ===");
+
+var p1 = new Polynomial();
+p1.AddTerm(3.5, 2, 0, 0); // 3.5x^2
+p1.AddTerm(2.0, 1, 1, 0); // 2xy
+p1.AddTerm(-1.5, 0, 0, 1); // -1.5z
+
+var p2 = new Polynomial();
+p2.AddTerm(-3.5, 2, 0, 0); // -3.5x^2 (уничтожит 3.5x^2 при сложении)
+p2.AddTerm(1.0, 1, 1, 0); // 1xy
+p2.AddTerm(4.0, 0, 0, 0); // 4
+
+Console.WriteLine($"\nПолином 1 (P1): {p1}");
+Console.WriteLine($"Полином 2 (P2): {p2}");
+
+Console.WriteLine("\n[ Сложение ] P1 + P2:");
+var sum = p1 + p2;
+Console.WriteLine(sum);
+
+Console.WriteLine("\n[ Вычитание ] P1 - P2:");
+var diff = p1 - p2;
+Console.WriteLine(diff);
+
+Console.WriteLine("\n[ Умножение на константу ] P1 * 10:");
+var multConst = p1 * 10.0;
+Console.WriteLine(multConst);
+
+Console.WriteLine("\n[ Умножение полиномов ] P1 * P2 (перекрестное перемножение слагаемых):");
+var multPoly = p1 * p2;
+Console.WriteLine(multPoly);
+
+Console.WriteLine("\n[ Индексатор ] Изменение и доступ по степеням [x, y, z]:");
+var p3 = new Polynomial();
+p3[0, 0, 0] = 42; 
+p3[1, 2, 3] = -7.5;
+Console.WriteLine($"P3: {p3}");
+p3[0, 0, 0] = 0; // Присвоение 0 удаляет моном
+Console.WriteLine($"P3 после удаления свободного члена (установили в 0): {p3}");
+Console.WriteLine($"Значение коэффициента при x^1 y^2 z^3: {p3[1,2,3]}");

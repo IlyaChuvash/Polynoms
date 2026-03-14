@@ -1,0 +1,151 @@
+﻿using System;
+using System.Drawing;
+using System.Windows.Forms;
+using Polynoms.Core;
+
+namespace Polynoms.Gui
+{
+    public partial class Form1 : Form
+    {
+        private Polynomial _p1 = new Polynomial();
+        private Polynomial _p2 = new Polynomial();
+
+        private TextBox _txtCoeff = new TextBox();
+        private TextBox _txtX = new TextBox();
+        private TextBox _txtY = new TextBox();
+        private TextBox _txtZ = new TextBox();
+        private Button _btnAddP1 = new Button();
+        private Button _btnAddP2 = new Button();
+
+        private Label _lblP1 = new Label();
+        private Label _lblP2 = new Label();
+        private Label _lblResult = new Label();
+
+        private Button _btnSum = new Button();
+        private Button _btnDiff = new Button();
+        private Button _btnMult = new Button();
+        private Button _btnClearP1 = new Button();
+        private Button _btnClearP2 = new Button();
+
+        public Form1()
+        {
+            InitializeComponent();
+            SetupUI();
+            UpdateLabels();
+        }
+
+        private void SetupUI()
+        {
+            this.Text = "Polynomial Calculator";
+            this.Size = new Size(600, 450);
+            this.StartPosition = FormStartPosition.CenterScreen;
+
+            var lblCoeff = new Label { Text = "Коэфф.:", Location = new Point(20, 20), AutoSize = true };
+            _txtCoeff.Location = new Point(70, 20);
+            _txtCoeff.Size = new Size(50, 20);
+            _txtCoeff.Text = "1";
+
+            var lblX = new Label { Text = "X^:", Location = new Point(130, 20), AutoSize = true };
+            _txtX.Location = new Point(160, 20);
+            _txtX.Size = new Size(40, 20);
+            _txtX.Text = "0";
+
+            var lblY = new Label { Text = "Y^:", Location = new Point(210, 20), AutoSize = true };
+            _txtY.Location = new Point(240, 20);
+            _txtY.Size = new Size(40, 20);
+            _txtY.Text = "0";
+
+            var lblZ = new Label { Text = "Z^:", Location = new Point(290, 20), AutoSize = true };
+            _txtZ.Location = new Point(320, 20);
+            _txtZ.Size = new Size(40, 20);
+            _txtZ.Text = "0";
+
+            _btnAddP1.Text = "Добавить в P1";
+            _btnAddP1.Location = new Point(380, 18);
+            _btnAddP1.Size = new Size(95, 25);
+            _btnAddP1.Click += (s, e) => AddTerm(true);
+
+            _btnAddP2.Text = "Добавить в P2";
+            _btnAddP2.Location = new Point(480, 18);
+            _btnAddP2.Size = new Size(95, 25);
+            _btnAddP2.Click += (s, e) => AddTerm(false);
+
+            _lblP1.Location = new Point(20, 60);
+            _lblP1.Size = new Size(550, 30);
+            _lblP1.Font = new Font("Segoe UI", 10, FontStyle.Bold);
+
+            _btnClearP1.Text = "Очистить P1";
+            _btnClearP1.Location = new Point(20, 95);
+            _btnClearP1.Size = new Size(100, 25);
+            _btnClearP1.Click += (s, e) => { _p1 = new Polynomial(); UpdateLabels(); };
+
+            _lblP2.Location = new Point(20, 130);
+            _lblP2.Size = new Size(550, 30);
+            _lblP2.Font = new Font("Segoe UI", 10, FontStyle.Bold);
+
+            _btnClearP2.Text = "Очистить P2";
+            _btnClearP2.Location = new Point(20, 165);
+            _btnClearP2.Size = new Size(100, 25);
+            _btnClearP2.Click += (s, e) => { _p2 = new Polynomial(); UpdateLabels(); };
+
+            _btnSum.Text = "P1 + P2";
+            _btnSum.Location = new Point(20, 210);
+            _btnSum.Size = new Size(100, 35);
+            _btnSum.Click += (s, e) => ShowResult(_p1 + _p2, "Сумма");
+
+            _btnDiff.Text = "P1 - P2";
+            _btnDiff.Location = new Point(130, 210);
+            _btnDiff.Size = new Size(100, 35);
+            _btnDiff.Click += (s, e) => ShowResult(_p1 - _p2, "Разность");
+
+            _btnMult.Text = "P1 * P2";
+            _btnMult.Location = new Point(240, 210);
+            _btnMult.Size = new Size(100, 35);
+            _btnMult.Click += (s, e) => ShowResult(_p1 * _p2, "Произведение");
+
+            var gbResult = new GroupBox { Text = "Результат: ", Location = new Point(20, 260), Size = new Size(550, 120) };
+            _lblResult.Location = new Point(10, 25);
+            _lblResult.Size = new Size(530, 85);
+            _lblResult.Font = new Font("Segoe UI", 10, FontStyle.Bold);
+            gbResult.Controls.Add(_lblResult);
+
+            this.Controls.AddRange(new Control[] 
+            {
+                lblCoeff, _txtCoeff, lblX, _txtX, lblY, _txtY, lblZ, _txtZ, 
+                _btnAddP1, _btnAddP2, _lblP1, _btnClearP1, _lblP2, _btnClearP2,
+                _btnSum, _btnDiff, _btnMult, gbResult
+            });
+        }
+
+        private void AddTerm(bool isP1)
+        {
+            try
+            {
+                double coeff = double.Parse(_txtCoeff.Text);
+                int x = int.Parse(_txtX.Text);
+                int y = int.Parse(_txtY.Text);
+                int z = int.Parse(_txtZ.Text);
+
+                if (isP1) _p1.AddTerm(coeff, x, y, z);
+                else      _p2.AddTerm(coeff, x, y, z);
+
+                UpdateLabels();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Ошибка ввода", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void UpdateLabels()
+        {
+            _lblP1.Text = $"P1: {_p1}";
+            _lblP2.Text = $"P2: {_p2}";
+        }
+
+        private void ShowResult(Polynomial result, string operation)
+        {
+            _lblResult.Text = $"{operation}:\n\n{result}";
+        }
+    }
+}

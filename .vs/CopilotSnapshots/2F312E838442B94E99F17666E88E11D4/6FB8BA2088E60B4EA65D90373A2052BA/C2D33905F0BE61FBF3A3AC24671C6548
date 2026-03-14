@@ -1,0 +1,78 @@
+﻿#include <gtest/gtest.h>
+#include "Polynomial.h"
+
+TEST(PolynomialTests, AddValidTerms) {
+    Polynomial p;
+    p.addTerm(5.0, 1, 2, 3);
+
+    auto terms = p.getTerms();
+    EXPECT_EQ(terms.size(), 1);
+
+    MonomialKey key(1, 2, 3);
+    EXPECT_TRUE(terms.find(key) != terms.end());
+    EXPECT_DOUBLE_EQ(terms[key], 5.0);
+}
+
+TEST(PolynomialTests, ExceptionOnOutOfRangeDegrees_X) {
+    Polynomial p;
+    EXPECT_THROW(p.addTerm(1.0, -1, 0, 0), std::out_of_range);
+    EXPECT_THROW(p.addTerm(1.0, 1001, 0, 0), std::out_of_range);
+}
+
+TEST(PolynomialTests, ExceptionOnOutOfRangeDegrees_Y) {
+    Polynomial p;
+    EXPECT_THROW(p.addTerm(1.0, 0, -5, 0), std::out_of_range);
+    EXPECT_THROW(p.addTerm(1.0, 0, 1500, 0), std::out_of_range);
+}
+
+TEST(PolynomialTests, ExceptionOnOutOfRangeDegrees_Z) {
+    Polynomial p;
+    EXPECT_THROW(p.addTerm(1.0, 0, 0, -10), std::out_of_range);
+    EXPECT_THROW(p.addTerm(1.0, 0, 0, 1002), std::out_of_range);
+}
+
+TEST(PolynomialTests, IgnoreZeroCoefficient) {
+    Polynomial p;
+    p.addTerm(0.0, 1, 1, 1);
+    EXPECT_TRUE(p.getTerms().empty());
+}
+
+TEST(PolynomialTests, MutualAnnihilationRemovesTerm) {
+    Polynomial p;
+    p.addTerm(5.0, 1, 1, 1);
+    p.addTerm(-5.0, 1, 1, 1);
+    EXPECT_TRUE(p.getTerms().empty());
+}
+
+TEST(PolynomialTests, AddMatchingTermsSummands) {
+    Polynomial p;
+    p.addTerm(3.0, 2, 2, 2);
+    p.addTerm(4.5, 2, 2, 2);
+
+    auto terms = p.getTerms();
+    EXPECT_EQ(terms.size(), 1);
+    EXPECT_DOUBLE_EQ(terms[MonomialKey(2, 2, 2)], 7.5);
+}
+
+TEST(PolynomialTests, PolynomialAddition) {
+    Polynomial p1;
+    p1.addTerm(3.0, 2, 0, 0);
+    p1.addTerm(2.5, 0, 1, 0);
+
+    Polynomial p2;
+    p2.addTerm(2.0, 2, 0, 0);
+    p2.addTerm(1.5, 0, 0, 1);
+
+    Polynomial p3 = p1 + p2;
+    auto terms = p3.getTerms();
+
+    EXPECT_EQ(terms.size(), 3);
+    EXPECT_DOUBLE_EQ(terms[MonomialKey(2, 0, 0)], 5.0);
+    EXPECT_DOUBLE_EQ(terms[MonomialKey(0, 1, 0)], 2.5);
+    EXPECT_DOUBLE_EQ(terms[MonomialKey(0, 0, 1)], 1.5);
+}
+
+TEST(PolynomialTests, EmptyToString) {
+    Polynomial p;
+    EXPECT_EQ(p.toString(), "0");
+}
