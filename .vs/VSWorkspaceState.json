@@ -1,0 +1,11 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\cpp",
+    "\\cpp\\include",
+    "\\cpp\\src",
+    "\\cpp\\tests"
+  ],
+  "SelectedNode": "\\cpp\\tests\\test_polynomial.cpp",
+  "PreviewInSolutionExplorer": false
+}
